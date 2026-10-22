@@ -12,6 +12,8 @@
     $users_data = $selectUsers->fetchAll();
 ?>
 
+<?php include("header.php");?>
+
 <style>
     table{
         border:1px solid black;
@@ -65,6 +67,7 @@
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap-align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">Dashboard</h1>
             </div>
+
             <div>
                 <?php
                     include_once('config.php');
@@ -78,14 +81,14 @@
 
                 <table>
                     <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Username</th>
-                        <th>Name</th>
-                        <th>Surname</th>
-                        <th>Email</th>
-                        <th>Password</th>
-                    <tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Name</th>
+                            <th>Surname</th>
+                            <th>Email</th>
+                            <th>Password</th>
+                            <tr>
                     <thead>
                     <?php
                         foreach($users as $user){
@@ -108,3 +111,5 @@
         </main>
     </div>
 </div>
+
+<?php include("footer.php");?>
