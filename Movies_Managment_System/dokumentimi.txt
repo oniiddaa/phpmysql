@@ -1,0 +1,2 @@
+1.(addMovies.php)Problemi i pare  ishte te databaza. nuk ishte e njohur databaza mms keshtuqe hijme ne localhost/phpmyadmin dhe krijojme nje databaze te re te quajtur mms, pa krijuar tabele.
+2.(approve.php)Per te qene kodi me i sigurt qe te mos ndryshohet kodi nga dikush tjeter,int dhe is_numerik e trajtojne ate te pjese te kodit si vlere numerike dmth si placeholder e jo si kod ekzekutues. Problemi tjeter ishte se kodi kishte hapesira te zbrazeta qe nuk e njifke kodi ne php, keshtuqe edhe ato hapesira i kemi hjek.
