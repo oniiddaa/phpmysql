@@ -1,15 +1,25 @@
-<?php 
-	/*
-	We will include config.php for connection with database.
-	Delete a user based on his id.
-	*/
-	include_once('config.php');
+<?php
+session_start();
+include_once('config.php');
 
-	$id = $_GET['id'];
-	$sql = "DELETE FROM users WHERE id=:id";
-	$prep = $conn->prepare($sql);
-	$prep->bindParam(':id',$id);
-	$prep->execute();
+if (empty($_SESSION['username']) || !isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== 'true') {
+    header("Location: login.php");
+    exit();
+}
 
-	header("Location: dashboard.php");
- ?>
+if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    die("Kërkesë e pavlefshme (Gabim CSRF Token).");
+}
+
+if (isset($_POST['id']) && filter_var($_POST['id'], FILTER_VALIDATE_INT)) {
+    $id = (int)$_POST['id'];
+
+    $sql = "DELETE FROM users WHERE id = :id";
+    $prep = $conn->prepare($sql);
+    $prep->bindParam(':id', $id, PDO::PARAM_INT);
+    $prep->execute();
+}
+
+header("Location: dashboard.php");
+exit();
+?>

@@ -1,56 +1,43 @@
 <?php
- /*
-  We will include config.php for connection with database.
-  We will get datas from index.php file, and inster them into database when Sign up button is clicked in index.php file.
-  If any of session is empty we will get a message
-  */
+    include_once('config.php');
 
-	include_once('config.php');
+    if(isset($_POST['submit'])){
+        $name = $_POST['name'];
+        $surname = $_POST['surname'];
+        $username = $_POST['username'];
+        $email = $_POST['email'];
+        $tempPass = $_POST['password'];
+        $password = password_hash($tempPass,PASSWORD_DEFAULT);
 
-	if(isset($_POST['submit']))
-	{
+        if(empty($name) || empty($surname) || empty($username) || empty($email) || empty($password)){
+            echo "You need to fill all the fields";
+        }else{
 
-		$emri = $_POST['emri'];
-		$username = $_POST['username'];
-		$email = $_POST['email'];
+            $sql = "SELECT username FROM users WHERE username=:username";
 
-		$tempPass = $_POST['password'];
-		$password = password_hash($tempPass, PASSWORD_DEFAULT);
+            $tempSQL=$conn->prepare($sql);
+            $tempSQL->bindParam(':username',$username);
+            $tempSQL->execute();
 
+            if($tempSQL->rowCount()>0){
+                echo "Username exists!";
+                header("refresh:2;url=signup.php");
+            }else{
+                $sql = "insert into users(name,surname,username,email,password) values (:name,:surname,:username,:email,:password)";
 
+                $insertSql = $conn->prepare($sql);
 
-		$tempConfirm = $_POST['confirm_password'];
-		$confirm_password = password_hash($tempConfirm, PASSWORD_DEFAULT);
+                $insertSql->bindParam(':name',$name);
+                $insertSql->bindParam(':surname',$surname);
+                $insertSql->bindParam(':username',$username);
+                $insertSql->bindParam(':email',$email);
+                $insertSql->bindParam(':password',$password);
 
+                $insertSql->execute();
 
-		if(empty($emri) || empty($username) || empty($email) || empty($password) || empty($confirm_password))
-		{
-			echo "You have not filled in all the fields.";
-		}
-		else
-		{
-
-			$sql = "INSERT INTO users(emri,username,email,password, confirm_password) VALUES (:emri, :username, :email, :password, :confirm_password)";
-
-			$insertSql = $conn->prepare($sql);
-			
-
-			$insertSql->bindParam(':emri', $emri);
-			$insertSql->bindParam(':username', $username);
-			$insertSql->bindParam(':email', $email);
-			$insertSql->bindParam(':password', $password);
-			$insertSql->bindParam(':confirm_password', $confirm_password);
-
-			$insertSql->execute();
-
-			header("Location: login.php");
-
-
-		}
-
-
-
-	}
-
-
+                echo "Data saved successfully...";
+                header("refresh:2;url=login.php");
+            }
+        }
+    }
 ?>
