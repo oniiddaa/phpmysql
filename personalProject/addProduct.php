@@ -1,24 +1,53 @@
-<?php include("header.php"); ?>
+<?php
 
-<div class="signup">
-    <form class="form-signin" action="products.php" method="POST">
-        <h1 class="h3 mb-3 font-weight-normal">add a product</h1>
+include("header.php");
+include_once('config.php');
 
-        <label for="inputTitle" class="sr-only">title</label>
-        <input type="text" id="inputTitle" class="form-control" placeholder="Title" name="title" required autofocus>
- 
-        <label for="inputDescription" class="sr-only">description</label>
-        <input type="text" id="inputDescription" class="form-control" placeholder="Description" name="description" required autofocus>
+if(isset($_POST['submit']))
+    {
+        $id = $_POST['id'];
+        $image = $_POST['image'];
+        $name = $_POST['name'];
+        $price = $_POST['price'];
+        $size = $_POST['size'];
+        $category = $_POST['category'];
+        $condition = $_POST['condition'];
 
-        <label for="inputQuantity" class="sr-only">quantity</label>
-        <input type="number" id="inputQuantity" class="form-control" plasceholder="Quantity" name="quantity" required autofocus >
 
-        <label for="inputPrice" class="sr-only">price</label>
-        <input type="number" id="inputPrice" class="form-control" placeholder="Price" required autofocus>
+        $sql = "insert into users (id, image, name, price, size, category, condition) values (:id, :image, :price, :size, :category, :condition)";
 
-        <button class="btn btn-lg btn-primary btn-block" type="submit">add product</button>
+        $sqlQuery = $conn->prepare($sql);
 
-        <p class="mt-5 mb-3 text-muted" >digital school &copy; 2026</p>
+        $sqlQuery->bindParam(':id', $id);
+        $sqlQuery->bindParam(':image', $image);
+        $sqlQuery->bindParam(':name', $name);
+        $sqlQuery->bindParam(':price', $price);
+        $sqlQuery->bindParam(':size', $size);
+        $sqlQuery->bindParam(':category', $category);
+        $sqlQuery->bindParam(':condition', $condition);
+
+        $sqlQuery->execute();
+
+        echo "data saved succesfully... <br>";
+    }
+?>
+
+<!-- needs to be edited for how the html code for the product should look like on the site -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>add user</title>
+</head>
+<body>
+    <a href="index.php">dashboard</a>
+    <form action="add.php" method="POST">
+        <input type="number" name="id" placeholder="id"><br>
+        <input type="text" name="username" placeholder="username"><br>
+        <input type="text" name="email" placeholder="email"><br>
+        <input type="text" name="password" placeholder="password"><br>
+        <input type="text" name="role" placeholder="role"><br>
+        <button type="submit" name="submit">ADD</button>
     </form>
-</div>
+</body>
+</html>
 <?php include("footer.php");?>

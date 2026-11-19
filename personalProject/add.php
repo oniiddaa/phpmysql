@@ -4,17 +4,21 @@ include_once('config.php');
 
 if(isset($_POST['submit']))
     {
-        $name = $_POST['name'];
-        $surname = $_POST['surname'];
+        $id = $_POST['id'];
+        $username = $_POST['username'];
         $email = $_POST['email'];
+        $password = $_POST['password'];
+        $role = $_POST['role'];
 
-        $sql = "insert into user (name, surname, email) values (:name, :surname, :email)";
+        $sql = "insert into users (id, username, email, password, role) values (:id, :username, :email, :password, :role)";
 
         $sqlQuery = $conn->prepare($sql);
 
-        $sqlQuery->bindParam(':name', $name);
-        $sqlQuery->bindParam(':surname', $surname);
+        $sqlQuery->bindParam(':id', $id);
+        $sqlQuery->bindParam(':username', $username);
         $sqlQuery->bindParam(':email', $email);
+        $sqlQuery->bindParam(':password', $password);
+        $sqlQuery->bindParam(':role', $role);
 
         $sqlQuery->execute();
 
@@ -30,9 +34,11 @@ if(isset($_POST['submit']))
 <body>
     <a href="index.php">dashboard</a>
     <form action="add.php" method="POST">
-        <input type="text" name="name" placeholder="name"><br>
-        <input type="text" name="surname" placeholder="surname"><br>
+        <input type="number" name="id" placeholder="id"><br>
+        <input type="text" name="username" placeholder="username"><br>
         <input type="text" name="email" placeholder="email"><br>
+        <input type="text" name="password" placeholder="password"><br>
+        <input type="text" name="role" placeholder="role"><br>
         <button type="submit" name="submit">ADD</button>
     </form>
 </body>
