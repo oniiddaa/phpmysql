@@ -19,7 +19,7 @@
                 $data = $insertSql->fetch();
                 if(password_verify($password,$data['password'])){
                     $_SESSION['username']=$data['username'];
-                    header("Location: dashboard.php");
+                    header("Location: index.php");
                 }else{
                     echo "Password incorrect";
                     header("refresh:2; url=login.php");

@@ -34,7 +34,8 @@ $values = [
                 <ul class="nav-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="index.php#menu">Menu</a></li>
-                    <li><a href="about.php" class="active">About Us</a></li>
+                    <li><a href="manage.php">Manage Menu</a></li>
+                    <li><a href="about.php">About Us</a></li>
                     <li><a href="contact.php">Contact</a></li>
                     <li><a href="index.php#order" class="btn-nav">Quick Order</a></li>
                 </ul>

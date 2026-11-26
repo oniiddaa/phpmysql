@@ -1,60 +1,49 @@
 <?php
 require_once "config.php";
 
+if (!isset($conn) || !($conn instanceof PDO)) {
+    die("Database connection error: \$conn is not a valid PDO instance in config.php.");
+}
+
 // Handle Search & Category Filter
 $search = isset($_GET['search']) ? trim($_GET['search']) : "";
 $category_filter = isset($_GET['category']) ? trim($_GET['category']) : "";
 
 // Fetch distinct categories for filter dropdown
 $categories = [];
-$cat_result = $conn->query("SELECT DISTINCT category FROM pastas ORDER BY category ASC");
-if ($cat_result) {
-    while ($row = $cat_result->fetch_assoc()) {
-        $categories[] = $row['category'];
-    }
+$cat_stmt = $conn->query("SELECT DISTINCT category FROM pastas ORDER BY category ASC");
+if ($cat_stmt) {
+    $categories = $cat_stmt->fetchAll(PDO::FETCH_COLUMN);
 }
 
-// Build query safely with prepared statement
+// Build query safely with PDO prepared statement
 $sql = "SELECT * FROM pastas WHERE 1=1";
 $params = [];
-$types = "";
 
 if ($search !== "") {
-    $sql .= " AND (name LIKE ? OR description LIKE ? OR category LIKE ?)";
+    $sql .= " AND (name LIKE :search_name OR description LIKE :search_desc OR category LIKE :search_cat)";
     $like = "%" . $search . "%";
-    $params[] = $like;
-    $params[] = $like;
-    $params[] = $like;
-    $types .= "sss";
+    $params[':search_name'] = $like;
+    $params[':search_desc'] = $like;
+    $params[':search_cat'] = $like;
 }
 
 if ($category_filter !== "" && $category_filter !== "All") {
-    $sql .= " AND category = ?";
-    $params[] = $category_filter;
-    $types .= "s";
+    $sql .= " AND category = :category";
+    $params[':category'] = $category_filter;
 }
 
 $sql .= " ORDER BY id ASC";
 
 $stmt = $conn->prepare($sql);
-if (!empty($params)) {
-    $stmt->bind_param($types, ...$params);
-}
-$stmt->execute();
-$menu_result = $stmt->get_result();
+$stmt->execute($params);
+$menu_items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$menu_items = [];
-while ($row = $menu_result->fetch_assoc()) {
-    $menu_items[] = $row;
-}
-
-// Also fetch all pasta names for the Quick Order dropdown
+// Fetch all pasta names for the Quick Order dropdown
 $all_pastas = [];
-$all_res = $conn->query("SELECT name, price FROM pastas ORDER BY name ASC");
-if ($all_res) {
-    while ($r = $all_res->fetch_assoc()) {
-        $all_pastas[] = $r;
-    }
+$all_stmt = $conn->query("SELECT name, price FROM pastas ORDER BY name ASC");
+if ($all_stmt) {
+    $all_pastas = $all_stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 // Customer Reviews Array
@@ -84,10 +73,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['place_order'])) {
     $quantity = (int)$_POST['quantity'];
 
     if ($customer_name !== "" && $selected_pasta !== "" && $quantity > 0) {
-        $ins = $conn->prepare("INSERT INTO orders (customer_name, pasta_name, quantity) VALUES (?, ?, ?)");
-        $ins->bind_param("ssi", $customer_name, $selected_pasta, $quantity);
-        $ins->execute();
-        $ins->close();
+        $ins = $conn->prepare("INSERT INTO orders (customer_name, pasta_name, quantity) VALUES (:customer_name, :pasta_name, :quantity)");
+        $ins->execute([
+            ':customer_name' => $customer_name,
+            ':pasta_name' => $selected_pasta,
+            ':quantity' => $quantity
+        ]);
 
         $safe_name = htmlspecialchars($customer_name);
         $safe_pasta = htmlspecialchars($selected_pasta);
@@ -102,7 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['place_order'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PastaFasta | Fresh Handmade Pasta</title>
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
 
