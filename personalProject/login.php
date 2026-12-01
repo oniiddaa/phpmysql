@@ -1,20 +1,41 @@
-<?php include("header.php");?>
-<div class="login">
-        <form action="form-signin" action="loginLogic.php" method="POST">
-            <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
+<?php
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    require 'config.php';
 
-            <label for="inputEmail" class="sr-only">Email</label>
-            <input type="email" id="inputEmail" class="form-control" placeholder="username" name="username" required autofocus>
+    if (isset($_POST['submit'])) {
+        $username = trim($_POST['username'] ?? '');
+        $password = $_POST['password'] ?? '';
 
-            <label for="inputPassword" class="sr-only">Password</label>
-            <input type="password" id="inputPassword" class="form-control" placeholder="Password" name="password" required>
+        if (empty($username) || empty($password)) {
+            header("refresh:2;url=login.php");
+            echo "Fill all the fields";
+            exit;
+        } else {
+            $sql = "SELECT * FROM users WHERE username = :username LIMIT 1";
+            $stmt = $conn->prepare($sql);
+            $stmt->bindParam(':username', $username);
+            $stmt->execute();
 
-            <br>
-            <button class="btn btn-lg btn-primary btn-block" type="submit" name="submit">Sign In</button>
+            $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            <small>Don't have account ? <a href="signup.php">Sign up</a></small>
-
-            <p class="mt-5 mb-3 text-muted">Digital school &copy; 2023</p>
-        </form>
-    </div>
-    <?php include("footer.php");?>
+            if ($data) {
+                if (password_verify($password, $data['password'])) {
+                    session_regenerate_id(true);
+                    $_SESSION['username'] = $data['username'];
+                    header("Location: index.php");
+                    exit;
+                } else {
+                    header("refresh:2;url=login.php");
+                    echo "Password incorrect";
+                    exit;
+                }
+            } else {
+                header("refresh:2;url=login.php");
+                echo "User not found!";
+                exit;
+            }
+        }
+    }
+?>

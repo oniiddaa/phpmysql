@@ -1,31 +1,40 @@
 <?php
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     require 'config.php';
 
-    if(isset($_POST['submit'])){
-        $username = $_POST['username'];
-        $password = $_POST['password'];
+    if (isset($_POST['submit'])) {
+        $username = trim($_POST['username'] ?? '');
+        $password = $_POST['password'] ?? '';
 
-        if(empty($username)|| empty($password)){
-            echo "Fill all the fields";
+        if (empty($username) || empty($password)) {
             header("refresh:2;url=login.php");
-        }else{
-            $sql = "SELECT * from users where username=:username";
-            $insertSql = $conn->prepare($sql);
-            $insertSql->bindParam(':username',$username);
+            echo "Fill all the fields";
+            exit;
+        } else {
+            $sql = "SELECT * FROM users WHERE username = :username LIMIT 1";
+            $stmt = $conn->prepare($sql);
+            $stmt->bindParam(':username', $username);
+            $stmt->execute();
 
-            $insertSql->execute();
+            $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if($insertSql->rowCount()>0){
-                $data = $insertSql->fetch();
-                if(password_verify($password,$data['password'])){
-                    $_SESSION['username']=$data['username'];
+            if ($data) {
+                if (password_verify($password, $data['password'])) {
+                    session_regenerate_id(true);
+                    $_SESSION['username'] = $data['username'];
                     header("Location: index.php");
-                }else{
+                    exit;
+                } else {
+                    header("refresh:2;url=login.php");
                     echo "Password incorrect";
-                    header("refresh:2; url=login.php");
+                    exit;
                 }
-            }else{
+            } else {
+                header("refresh:2;url=login.php");
                 echo "User not found!";
+                exit;
             }
         }
     }
