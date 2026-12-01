@@ -12,14 +12,8 @@
         <form class="form-signin w-100 mx-auto p-4" style="max-width: 380px;" action="register.php" method="post">
             <h1 class="h3 mb-3 font-weight-normal">Please sign up</h1>
 
-            <label for="inputName" class="sr-only">Name</label>
-            <input type="text" id="inputName" class="form-control mb-2" placeholder="Name" name="name" autocomplete="given-name" required autofocus>
-
-            <label for="inputSurname" class="sr-only">Surname</label>
-            <input type="text" id="inputSurname" class="form-control mb-2" placeholder="Surname" name="surname" autocomplete="family-name" required>
-
             <label for="inputUsername" class="sr-only">Username</label>
-            <input type="text" id="inputUsername" class="form-control mb-2" placeholder="Username" name="username" autocomplete="username" required>
+            <input type="text" id="inputUsername" class="form-control mb-2" placeholder="Username" name="username" autocomplete="username" required autofocus>
 
             <label for="inputEmail" class="sr-only">Email</label>
             <input type="email" id="inputEmail" class="form-control mb-2" placeholder="Email" name="email" autocomplete="email" required>

@@ -2,13 +2,12 @@
     include_once('config.php');
 
     if (isset($_POST['submit'])) {
-        $name = trim($_POST['name'] ?? '');
-        $surname = trim($_POST['surname'] ?? '');
         $username = trim($_POST['username'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $tempPass = $_POST['password'] ?? '';
+        $role = 'user'; // Change to 0 if your `role` column is an integer
 
-        if (empty($name) || empty($surname) || empty($username) || empty($email) || empty($tempPass)) {
+        if (empty($username) || empty($email) || empty($tempPass)) {
             header("refresh:2;url=signup.php");
             echo "You need to fill all the fields";
             exit;
@@ -25,13 +24,12 @@
                 echo "Username exists!";
                 exit;
             } else {
-                $sql = "INSERT INTO users (name, surname, username, email, password) VALUES (:name, :surname, :username, :email, :password)";
+                $sql = "INSERT INTO users (email, role, username, password) VALUES (:email, :role, :username, :password)";
                 $insertSql = $conn->prepare($sql);
 
-                $insertSql->bindParam(':name', $name);
-                $insertSql->bindParam(':surname', $surname);
-                $insertSql->bindParam(':username', $username);
                 $insertSql->bindParam(':email', $email);
+                $insertSql->bindParam(':role', $role);
+                $insertSql->bindParam(':username', $username);
                 $insertSql->bindParam(':password', $password);
 
                 $insertSql->execute();
