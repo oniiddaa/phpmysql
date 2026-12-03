@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $values = [
     [
         "title" => "Made Fresh at 6:00 AM",
@@ -22,7 +26,6 @@ $values = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Us | PastaFasta</title>
     <link rel="stylesheet" href="css/index.css">
-
 </head>
 <body>
 
@@ -34,8 +37,10 @@ $values = [
                 <ul class="nav-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="index.php#menu">Menu</a></li>
-                    <li><a href="manage.php">Manage Menu</a></li>
-                    <li><a href="about.php">About Us</a></li>
+                    <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+                        <li><a href="manage.php">Manage Menu</a></li>
+                    <?php endif; ?>
+                    <li><a href="about.php" class="active">About Us</a></li>
                     <li><a href="contact.php">Contact</a></li>
                     <li><a href="index.php#order" class="btn-nav">Quick Order</a></li>
                 </ul>
@@ -87,7 +92,7 @@ $values = [
             <h2 class="section-title">What We Stand For</h2>
             <p class="section-subtitle">Three simple rules we follow in every kitchen</p>
             <div class="values-grid">
-                <?php foreach ($values as$val): ?>
+                <?php foreach ($values as $val): ?>
                     <div class="value-card">
                         <h3><?php echo $val['title']; ?></h3>
                         <p><?php echo $val['desc']; ?></p>

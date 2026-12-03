@@ -24,7 +24,10 @@
             if ($data) {
                 if (password_verify($password, $data['password'])) {
                     session_regenerate_id(true);
+                    $_SESSION['user_id'] = $data['id'];
                     $_SESSION['username'] = $data['username'];
+                    $_SESSION['role'] = $data['role'] ?? 'user';
+
                     header("Location: index.php");
                     exit;
                 } else {

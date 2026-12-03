@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $feedback = "";
 $error = "";
 
@@ -34,9 +38,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <ul class="nav-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="index.php#menu">Menu</a></li>
-                    <li><a href="manage.php">Manage Menu</a></li>
+                    <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+                        <li><a href="manage.php">Manage Menu</a></li>
+                    <?php endif; ?>
                     <li><a href="about.php">About Us</a></li>
-                    <li><a href="contact.php">Contact</a></li>
+                    <li><a href="contact.php" class="active">Contact</a></li>
                     <li><a href="index.php#order" class="btn-nav">Quick Order</a></li>
                 </ul>
             </nav>
