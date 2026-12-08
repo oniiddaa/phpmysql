@@ -125,4 +125,65 @@ $pastas = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <label for="description">Description</label>
                 <textarea id="description" name="description" rows="3" placeholder="Fresh handmade pasta with..."></textarea>
             </div>
-            <button type="submit" nam
+            <button type="submit" name="add_pasta" class="btn-primary">Add Pasta</button>
+        </form>
+
+        <!-- SEARCH BAR FOR ADMIN TABLE -->
+        <form action="manage.php" method="GET" class="search-bar">
+            <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Search dishes in menu...">
+            <button type="submit" class="btn-primary">Search</button>
+            <?php if ($search !== ""): ?>
+                <a href="manage.php" class="btn-reset">Reset</a>
+            <?php endif; ?>
+        </form>
+
+        <!-- READ / UPDATE / DELETE TABLE -->
+        <div class="table-wrapper">
+            <table class="crud-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (count($pastas) > 0): ?>
+                        <?php foreach ($pastas as $row): ?>
+                            <tr>
+                                <td><?php echo (int)$row['id']; ?></td>
+                                <td>
+                                    <?php if (!empty($row['image'])): ?>
+                                        <img src="<?php echo htmlspecialchars($row['image']); ?>" alt="<?php echo htmlspecialchars($row['name']); ?>">
+                                    <?php else: ?>
+                                        <span>No image</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?php echo htmlspecialchars($row['name']); ?></td>
+                                <td><?php echo htmlspecialchars($row['category']); ?></td>
+                                <td>€<?php echo number_format((float)$row['price'], 2); ?></td>
+                                <td>
+                                    <a href="update.php?id=<?php echo (int)$row['id']; ?>" class="btn-secondary">Edit</a>
+                                    <form action="delete.php" method="POST" style="display:inline;" onsubmit="return confirm('Delete this pasta dish?');">
+                                        <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
+                                        <button type="submit" class="btn-reset">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="6" style="text-align:center;">No pasta dishes found.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>
