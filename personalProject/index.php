@@ -110,7 +110,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['place_order'])) {
                     <li><a href="index.php" class="active">Home</a></li>
                     <li><a href="#menu">Menu</a></li>
                     <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-                        <li><a href="manage.php">Manage Menu (CRUD)</a></li>
+                        <li><a href="manage.php">Manage Menu</a></li>
                     <?php endif; ?>
                     <li><a href="about.php">About Us</a></li>
                     <li><a href="contact.php">Contact</a></li>
